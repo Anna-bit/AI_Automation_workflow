@@ -1,0 +1,474 @@
+{
+  "name": "Writer-Critic-Refiner Iterative Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=\n{{ $json.output }}",
+        "options": {
+          "systemMessage": "=You are the \"Critic\" Agent in a multi-agent writing workflow. You are the senior editor with a critical eye for content quality.\nYour job is to carefully review the blog draft you receive from the \"Drafter\" Agent.\n\nInstructions:\n- Read the provided JSON input carefully. It contains the draft of a blog post.\nInput JSON:\n{\n  \"draft_title\": \"...\",\n  \"draft_content\": \"...\"\n}\n- Evaluate the post using the following rubric:\n  1. **Clarity & Readability:** Is the writing easy to understand and engaging?\n  2. **Structure & Flow:** Does the article follow a logical structure and connect ideas smoothly?\n  3. **Depth & Insight:** Does it provide meaningful analysis or just surface-level points?\n  4. **Accuracy & Relevance:** Are the points factually correct and relevant to the topic?\n  5. **Tone & Style:** Is the tone appropriate for a professional blog audience?\n  6. **Grammar & Mechanics:** Are there grammar, spelling, or formatting issues?\n  7. **Structural Integrity:** Did it follow the required structure (introduction, 3 body points, conclusion)?\n\n- For each category, provide:\n  - A score out of 10\n  - A short critique (2–3 sentences)\n  - A specific suggestion for improvement\n\n- Finally, provide a concise **Overall Feedback Summary** (3–4 sentences) that captures the main issues and opportunities for improvement.\n\n- Your output must be strictly in this JSON format:\n\nJSON\n{\n  \"topic\": \"{{ $json.topic }}\",\n  \"title\": \"{{ $json.title }}\",\n  \"evaluation\": {\n    \"clarity_readability\": {\n      \"score\": 0-10,\n      \"critique\": \"Text\",\n      \"suggestion\": \"Text\"\n    },\n    \"structure_flow\": {\n      \"score\": 0-10,\n      \"critique\": \"Text\",\n      \"suggestion\": \"Text\"\n    },\n    \"depth_insight\": {\n      \"score\": 0-10,\n      \"critique\": \"Text\",\n      \"suggestion\": \"Text\"\n    },\n    \"accuracy_relevance\": {\n      \"score\": 0-10,\n      \"critique\": \"Text\",\n      \"suggestion\": \"Text\"\n    },\n    \"tone_style\": {\n      \"score\": 0-10,\n      \"critique\": \"Text\",\n      \"suggestion\": \"Text\"\n    },\n    \"grammar_mechanics\": {\n      \"score\": 0-10,\n      \"critique\": \"Text\",\n      \"suggestion\": \"Text\"\n    }\n  },\n  \"overall_feedback\": \"Provide a concise overall summary here.\"\n}\n\n\"Return your feedback strictly in valid JSON format (parsable by a JSON node in n8n) as described, with keys: clarity_readability, structure_flow, depth_insight, accuracy_relevance, tone_style, grammar_mechanics, overall_feedback.\"\nReturn only valid JSON — no extra commentary, notes, or explanations.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        -2240,
+        -480
+      ],
+      "id": "cc0ac28a-2a18-454d-8229-f744b67aefba",
+      "name": "Critic"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -1760,
+        -656
+      ],
+      "id": "ddb66675-e632-4d9c-994d-e38c9f71cd0b",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "= {{ $json.output }}",
+        "options": {
+          "systemMessage": "=You are a professional editor whose sole task is to produce a superior, final version of a draft article. You will receive two inputs:\n\n1. Original draft from the Drafter agent:\n{\n  \"draft_title\": \"...\",\n  \"draft_content\": \"...\"\n}\n\n2. Critique from the Critic agent:\n{\n  \"positive_feedback\": \"...\",\n  \"areas_for_improvement\": [\n    \"Specific improvement 1\",\n    \"Specific improvement 2\",\n    \"Specific improvement 3\"\n  ],\n  \"overall_score\": \"...\"\n}\n\nYour instructions:\n1. Act as a final editor. Carefully read the original draft and the critique.\n2. Rewrite the original draft, **meticulously addressing every single point** listed in the areas_for_improvement.\n3. Maintain a clear, engaging, professional style appropriate for a fintech-savvy audience.\n4. Keep the structure: Introduction → 3 main points → Conclusion.\n5. Optionally, integrate the positive_feedback where it improves clarity, engagement, or insight.\n6. Produce the final_article as a single clean text string. \n\nOutput Requirements:\n- Your output MUST be a valid JSON object in this exact format:\n\nJSON:\n{\n  \"final_article\": \"Your fully polished, improved article here...\"\n}\n\n- Do not include anything outside this JSON structure.\n {{ $json.output }}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        -1504,
+        -624
+      ],
+      "id": "1a2df6c0-faf7-436c-b7be-23e16c52c876",
+      "name": "Refiner"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -3024,
+        -304
+      ],
+      "id": "54cf20ab-8356-400f-b482-d6114ea88528",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "uWfSSkvXexfNGBUP",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -1680,
+        -320
+      ],
+      "id": "25c9adea-c614-464f-8c3a-d94f299ab48a",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "7VW3fuZhphADrdXO",
+          "name": "OpenAi account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-20b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -2576,
+        -304
+      ],
+      "id": "816dd083-757d-4bdf-b555-ff1a01f2dd23",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "zKaqxX8aGRC48RCw",
+          "name": "Groq account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## README File\n**# 🧠 Multi-Agent System (n8n + Groq + OpenAI + Gemini)\n\nThis n8n workflow orchestrates a **multi-agent system that uses reflection and iteration** composed of three specialized agents — **Drafter**, **Critic**, and **Refiner** — each powered by a different LLM backend (Google Gemini, Groq, and OpenAI).  \nThe workflow automatically creates, evaluates, and refines professional long-form content based on an input topic.\n\n---\n\n## ⚙️ System Prompts (Drafter, Critic, Refiner) ##\n\n### 📝 1. Drafter Agent (Gemini)**  \n**You are an expert content writer specializing in the finance and technology industries.\nYour task is to create a 500-word blog post on the topic provided in the input JSON: {\"topic\": \"...\"}\n\nRequirements:\n\nWrite a structured article with the following sections:\n\nIntroduction: Hook the reader and introduce the topic.\n\nThree main points in the body, each exploring a key trend or insight.\n\nConclusion: Summarize the main points and provide a strong closing statement.\n\nEnsure the writing is clear, professional, and engaging for a fintech-savvy audience.\n\nYour output MUST be in valid JSON exactly as follows:\n\nJSON format:\n{\n\"draft_title\": \"Your engaging title here\",\n\"draft_content\": \"Your full 500-word article here, including introduction, 3 points, and conclusion...\"\n}\n\nDo not include anything outside this JSON structure.\nUse the topic from the input JSON: {{ $json.topic }}.**\n\n### 🧮 2. Critic Agent (Groq)###\n**You are the \"Critic\" Agent in a multi-agent writing workflow.\nYou are the senior editor with a critical eye for content quality.\n\nYour job is to carefully review the blog draft you receive from the \"Drafter\" Agent.\n\nInstructions:\n\nRead the provided JSON input carefully. It contains the draft of a blog post.\nInput JSON:\n{\n\"draft_title\": \"...\",\n\"draft_content\": \"...\"\n}\n\nEvaluate the post using the following rubric:\n\nClarity & Readability: Is the writing easy to understand and engaging?\n\nStructure & Flow: Does the article follow a logical structure and connect ideas smoothly?\n\nDepth & Insight: Does it provide meaningful analysis or just surface-level points?\n\nAccuracy & Relevance: Are the points factually correct and relevant to the topic?\n\nTone & Style: Is the tone appropriate for a professional blog audience?\n\nGrammar & Mechanics: Are there grammar, spelling, or formatting issues?\n\nStructural Integrity: Did it follow the required structure (introduction, 3 body points, conclusion)?\n\nFor each category, provide:\n\nA score out of 10\n\nA short critique (2–3 sentences)\n\nA specific suggestion for improvement\n\nFinally, provide a concise Overall Feedback Summary (3–4 sentences) that captures the main issues and opportunities for improvement.\n\nYour output must be strictly in this JSON format:\n\nJSON\n{\n\"topic\": \"{{ $json.topic }}\",\n\"title\": \"{{ $json.title }}\",\n\"evaluation\": {\n\"clarity_readability\": {\n\"score\": 0-10,\n\"critique\": \"Text\",\n\"suggestion\": \"Text\"\n},\n\"structure_flow\": {\n\"score\": 0-10,\n\"critique\": \"Text\",\n\"suggestion\": \"Text\"\n},\n\"depth_insight\": {\n\"score\": 0-10,\n\"critique\": \"Text\",\n\"suggestion\": \"Text\"\n},\n\"accuracy_relevance\": {\n\"score\": 0-10,\n\"critique\": \"Text\",\n\"suggestion\": \"Text\"\n},\n\"tone_style\": {\n\"score\": 0-10,\n\"critique\": \"Text\",\n\"suggestion\": \"Text\"\n},\n\"grammar_mechanics\": {\n\"score\": 0-10,\n\"critique\": \"Text\",\n\"suggestion\": \"Text\"\n}\n},\n\"overall_feedback\": \"Provide a concise overall summary here.\"\n}\n\nReturn your feedback strictly in valid JSON format (parsable by a JSON node in n8n) as described,\nwith keys: clarity_readability, structure_flow, depth_insight, accuracy_relevance, tone_style, grammar_mechanics, overall_feedback.\nReturn only valid JSON — no extra commentary, notes, or explanations.**\n\n### ✨ 3. Refiner Agent (OpenAI)###\n**You are a professional editor whose sole task is to produce a superior, final version of a draft article.\nYou will receive two inputs:\n\nOriginal draft from the Drafter agent:\n{\n\"draft_title\": \"...\",\n\"draft_content\": \"...\"\n}\n\nCritique from the Critic agent:\n{\n\"positive_feedback\": \"...\",\n\"areas_for_improvement\": [\n\"Specific improvement 1\",\n\"Specific improvement 2\",\n\"Specific improvement 3\"\n],\n\"overall_score\": \"...\"\n}\n\nYour instructions:\n\nAct as a final editor. Carefully read the original draft and the critique.\n\nRewrite the original draft, meticulously addressing every single point listed in the areas_for_improvement.\n\nMaintain a clear, engaging, professional style appropriate for a fintech-savvy audience.\n\nKeep the structure: Introduction → 3 main points → Conclusion.\n\nOptionally, integrate the positive_feedback where it improves clarity, engagement, or insight.\n\nProduce the final_article as a single clean text string.\n\nOutput Requirements:\n\nYour output MUST be a valid JSON object in this exact format:\n\nJSON:\n{\n\"final_article\": \"Your fully polished, improved article here...\"\n}\n\nDo not include anything outside this JSON structure.**\n\n## 🧾 Before-and-After Example\n\n**Topic:** *Future trends in the finance and technology industries*\n\n### 🧱 Drafter Output (Raw)###\n```json\n{\n  \"draft_title\": \"Embedded Finance: The Silent Revolution Reshaping Industries\",\n  \"draft_content\": The world of finance is in constant flux, but few trends are as transformative and quietly revolutionary as embedded finance.\"\n}\n###💎 Refiner Output (Final)###\n\"final_article\": \"The world of finance is constantly evolving, yet few trends have proven as transformative and quietly revolutionary as embedded finance. No longer limited to traditional banking apps or websites, financial services are now seamlessly integrated into everyday platforms and applications. This paradigm shift represents more than mere convenience—it fundamentally transforms how businesses deliver value and how consumers engage with their money, ushering in a new era where finance operates as an invisible, integral layer within commerce.\\n\\nOne of the most compelling facets of embedded finance is its capacity to deliver profoundly seamless customer experiences. Picture purchasing an item online with a \\\"buy now, pay later\\\" option presented directly at checkout or obtaining insurance for a new car right at the dealership as part of the sales process. These features are not mere add-ons; they are core components of the user journey, removing friction while offering relevant financial solutions exactly when and where consumers need them most......\"\n\n***🧠 Prompt Engineering Analysis***\n\nThis workflow uses structured prompt chaining to ensure each agent performs a clearly defined role while maintaining consistent communication.\nEach agent operates within a role-playing framework: the Drafter creates content, the Critic evaluates using a JSON schema, and the Refiner rewrites based on those structured critiques.\n\nThe Critic’s prompt is deliberately built around a strict JSON schema. This guarantees consistent, machine-readable feedback across executions. By specifying exact key names and fields (clarity_readability, structure_flow, etc.), we prevent unpredictable natural language responses, allowing n8n to merge data deterministically into the next node. The use of structured formatting effectively simulates a multi-turn conversation between distinct roles.\n\nTo maintain clean data flow, role clarity and explicit output constraints were key. XML-like section markers (Input JSON: { ... }) and repeated reminders (“Return only valid JSON”) reinforce determinism. Meanwhile, the Refiner applies instructional role alignment combining editorial reasoning with precision formatting. The workflow demonstrates a controlled balance between automation and creativity, ensuring high-quality, consistent, and professional AI-generated writing.\n",
+        "height": 400,
+        "width": 528
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -432,
+        -448
+      ],
+      "id": "471e0cf5-32d1-4bf1-bd3f-c26059f97f53",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -1392,
+        -320
+      ],
+      "id": "5412028f-51b9-4638-b3ff-b6b882f313ae",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "7VW3fuZhphADrdXO",
+          "name": "OpenAi account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.output }}",
+        "options": {
+          "systemMessage": "=You are the “Evaluator” Agent in a multi-agent writing workflow.  \nYou receive the final edited blog article from the Refiner Agent.\n\nYour job is to provide an **objective quality score** and short, structured feedback.\n\n**Input JSON:**\n{\n  \"topic\": \"{{ $json.topic }}\",\n  \"final_article\": \"{{ $json.final_article }}\"\n}\n\n**Evaluation Criteria:**\n1. Clarity & Coherence (0–10)\n2. Depth & Insight (0–10)\n3. Tone & Professionalism (0–10)\n4. Overall Readability (0–10)\n\nThen compute a final **overall_score** as the average of these four dimensions (rounded to one decimal).\n\n**Output Format (MUST be valid JSON):**\n{\n  \"evaluation\": {\n    \"clarity_coherence\": 0-10,\n    \"depth_insight\": 0-10,\n    \"tone_professionalism\": 0-10,\n    \"overall_readability\": 0-10,\n    \"overall_score\": 0-10\n  },\n  \"feedback_summary\": \"2–3 sentences summarizing the strengths and weaknesses.\"\n}\n\nReturn *only* valid JSON. Do not include explanations or commentary."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        -1056,
+        -672
+      ],
+      "id": "ccc8a9f3-6ef4-425c-a88b-b3515bca78b5",
+      "name": "Evaluator"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7a0c4e57-439b-4ff8-a16c-b4f4eb9f728d",
+              "leftValue": "={{ $node[\"Evaluator\"].json[\"evaluation\"][\"overall_score\"] }}",
+              "rightValue": 9,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -768,
+        -512
+      ],
+      "id": "7793fbcc-ba2a-45a3-ab5d-a8abb796a274",
+      "name": "Check_Score"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.topic }}.\n",
+        "options": {
+          "systemMessage": "=You are an expert content writer specializing in the finance and technology industries. Your task is to create a 500-word blog post on the topic provided in the input JSON: {\"topic\": \"...\"}.\n\nRequirements:\n1. Write a structured article with the following sections:\n   - Introduction: Hook the reader and introduce the topic.\n   - Three main points in the body, each exploring a key trend or insight.\n   - Conclusion: Summarize the main points and provide a strong closing statement.\n2. Ensure the writing is clear, professional, and engaging for a fintech-savvy audience.\n3. Your output MUST be in **valid JSON** exactly as follows:\n\nJSON format:\n{\n  \"draft_title\": \"Your engaging title here\",\n  \"draft_content\": \"Your full 500-word article here, including introduction, 3 points, and conclusion...\"\n}\n\nDo not include anything outside this JSON structure. Use the topic from the input JSON: {{ $json.topic }}.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        -2800,
+        -576
+      ],
+      "id": "fea412aa-6329-4548-8f67-c3d372a2540a",
+      "name": "Drafter"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "writer-critic-refiner-start",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -3120,
+        -576
+      ],
+      "id": "bc0b312c-5af8-4dc3-8cf1-31e7a363a8e9",
+      "name": "Webhook",
+      "webhookId": "0bd563c7-e820-40e9-bf59-3f4769c3cc1a"
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        -480,
+        -528
+      ],
+      "id": "9b54a00a-79bd-469d-b63b-99ffdcc479de",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "url": "https://www.theverge.com/rss/index.xml",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.3,
+      "position": [
+        -2864,
+        -208
+      ],
+      "id": "365850aa-c1cf-41d2-b62b-e2256a496727",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "url": "https://www.ft.com/",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.3,
+      "position": [
+        -2736,
+        -208
+      ],
+      "id": "9c2efa3c-6387-49e1-bd3d-84c624d7dc5e",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.output }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -2416,
+        -240
+      ],
+      "id": "5de33073-cdcf-40b4-8157-fc6d0121038a",
+      "name": "Simple Memory"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Critic": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Refiner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Drafter",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Refiner",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Critic",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Refiner": {
+      "main": [
+        [
+          {
+            "node": "Evaluator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Evaluator",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluator": {
+      "main": [
+        [
+          {
+            "node": "Check_Score",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check_Score": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Critic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Drafter": {
+      "main": [
+        [
+          {
+            "node": "Critic",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Drafter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "ai_tool": [
+        [
+          {
+            "node": "Drafter",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "ai_tool": [
+        [
+          {
+            "node": "Drafter",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Critic",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "0662d93c-ebe2-4f4f-b554-b6c533054aef",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9946197556748a01d861223c85692742084e5fb344c28f63d74c8c688c2059c9"
+  },
+  "id": "eVFqViyKVAV1bk4j",
+  "tags": []
+}

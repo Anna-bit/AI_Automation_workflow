@@ -1,0 +1,3 @@
+curl -X POST "http://localhost:5678/webhook-test/writer-critic-refiner-start" -H "Content-Type: application/json" -d "{\"topic\": \"Future trends in the finance and technology industries\"}"
+
+curl -X POST "http://localhost:5678/webhook/writer-critic-refiner-start" -H "Content-Type: application/json" -d "{\"topic\": \"Future trends in the finance and technology industries\"}"
